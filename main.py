@@ -11,8 +11,9 @@ class GenshinImpactPlugin(Star):
     def __init__(self, context: Context, config: Optional[Dict] = None):
         super().__init__(context)
         self.config = config if config else {}
-        self.group_whitelist: List[int] = self.config.get("group_whitelist", [])
-        self.group_whitelist = [int(gid) for gid in self.group_whitelist]
+        self.group_whitelist: List[str] = [
+            str(gid).strip() for gid in self.config.get("group_whitelist", [])
+        ]
         self.ys_quotes: List[str] = self.config.get("ys_quotes", [])
         self.cooldown: int = self.config.get("cooldown", 0)
         self.ignore_cooldown_on_exact_match: bool = self.config.get("ignore_cooldown_on_exact_match", False)
@@ -25,7 +26,7 @@ class GenshinImpactPlugin(Star):
         """
         group_id_str = event.get_group_id()
         if group_id_str:  # 如果是群聊
-            group_id = int(group_id_str)
+            group_id = str(group_id_str).strip()
             if self.group_whitelist and group_id not in self.group_whitelist:
                 return
         # 如果是私聊，则不检查白名单
